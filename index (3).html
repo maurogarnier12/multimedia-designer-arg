@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mauro Garnier — Diseñador Multimedial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent: #c8a96e;
+    --accent2: #7c6b4e;
+    --text: #e8e4de;
+    --muted: #6b6560;
+    --highlight: #f0e8d8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* CURSOR */
+  body { cursor: none; }
+  #cursor {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, width 0.2s, height 0.2s, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.4);
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.08s ease, top 0.08s ease;
+  }
+  a:hover ~ #cursor, a:hover #cursor { transform: translate(-50%,-50%) scale(2); }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* LAYOUT */
+  .wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(14,14,14,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* LANGUAGE SWITCH */
+  .lang-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 2rem;
+    padding-left: 2rem;
+    border-left: 1px solid var(--border);
+  }
+  .lang-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: none;
+    padding: 0.2rem 0.1rem;
+    transition: color 0.2s;
+  }
+  .lang-btn:hover { color: var(--accent); }
+  .lang-btn.active { color: var(--highlight); font-weight: 500; }
+  .lang-sep { color: var(--border); font-size: 0.7rem; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 6rem;
+    padding-top: 8rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 700;
+    line-height: 0.95;
+    color: var(--highlight);
+    margin-bottom: 0.3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-name em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 3vw, 1.8rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-desc {
+    max-width: 560px;
+    font-size: 1rem;
+    color: var(--text);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+    line-height: 1.75;
+  }
+  .hero-contact {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+  .hero-contact a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .hero-contact a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* BIG NUMBER BG */
+  .hero-bg-number {
+    position: absolute;
+    right: -2rem;
+    bottom: 3rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 22rem;
+    font-weight: 700;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(200,169,110,0.07);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* SECTION */
+  section {
+    padding: 6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--highlight);
+    line-height: 1.1;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* PERFIL GRID */
+  .perfil-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .perfil-item {
+    background: var(--bg);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .perfil-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .perfil-val {
+    font-size: 0.9rem;
+    color: var(--text);
+    text-align: right;
+  }
+
+  /* SKILLS TAGS */
+  .skills-group { margin-bottom: 2.5rem; }
+  .skills-group-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.8rem;
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    cursor: default;
+  }
+  .tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(200,169,110,0.05);
+  }
+
+  /* EXPERIENCIA */
+  .exp-list { display: flex; flex-direction: column; gap: 0; }
+  .exp-item {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 0;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 2rem;
+    transition: background 0.2s;
+  }
+  .exp-item:last-child { border-bottom: 1px solid var(--border); }
+  .exp-meta {
+    padding-top: 0.3rem;
+  }
+  .exp-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .exp-company {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .exp-role {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--highlight);
+    margin-bottom: 0.8rem;
+    line-height: 1.2;
+  }
+  .exp-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .exp-bullets li {
+    font-size: 0.9rem;
+    color: var(--text);
+    padding-left: 1.2rem;
+    position: relative;
+    line-height: 1.6;
+  }
+  .exp-bullets li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent2);
+    font-size: 0.75rem;
+  }
+  .exp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  .exp-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    border: 1px solid rgba(42,42,42,0.8);
+    padding: 0.2rem 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* EDUCACIÓN */
+  .edu-list { display: flex; flex-direction: column; }
+  .edu-item {
+    border-top: 1px solid var(--border);
+    padding: 2rem 0;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 2rem;
+  }
+  .edu-item:last-child { border-bottom: 1px solid var(--border); }
+  .edu-period {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    padding-top: 0.3rem;
+  }
+  .edu-degree {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--highlight);
+    margin-bottom: 0.3rem;
+    line-height: 1.25;
+  }
+  .edu-school {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .edu-note {
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-top: 0.3rem;
+    font-style: italic;
+  }
+
+  /* CERTIFICATIONS */
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .cert-item {
+    background: var(--bg);
+    padding: 1.5rem 1.8rem;
+    transition: background 0.2s;
+  }
+  .cert-item:hover { background: var(--surface); }
+  .cert-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+  }
+  .cert-name {
+    font-size: 0.95rem;
+    color: var(--highlight);
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+  }
+  .cert-issuer {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* IDIOMAS */
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .lang-item {
+    background: var(--bg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+  .lang-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--highlight);
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+  .lang-level {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .lang-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    margin-top: 1rem;
+    position: relative;
+  }
+  .lang-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 1s ease;
+  }
+
+  /* PROYECTOS (Adobe Portfolio) */
+  .proj-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .proj-card {
+    position: relative;
+    display: block;
+    text-decoration: none;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .proj-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(15%) brightness(0.75);
+    transition: filter 0.5s ease, transform 0.6s ease;
+  }
+  .proj-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14,14,14,0) 35%, rgba(14,14,14,0.92) 100%);
+    transition: background 0.4s ease;
+  }
+  .proj-card:hover img {
+    filter: grayscale(0%) brightness(0.9);
+    transform: scale(1.05);
+  }
+  .proj-card-content {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 1.5rem 1.6rem;
+    z-index: 2;
+  }
+  .proj-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 0.6rem;
+  }
+  .proj-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--highlight);
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+  .proj-desc {
+    font-size: 0.8rem;
+    color: var(--text);
+    max-width: 90%;
+    line-height: 1.5;
+    margin-bottom: 0.9rem;
+  }
+  .proj-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.2s;
+  }
+  .proj-card:hover .proj-link { color: var(--accent); }
+  .proj-link-arrow {
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .proj-card:hover .proj-link-arrow { transform: translate(3px, -3px); }
+  .proj-footer-note {
+    margin-top: 2.5rem;
+    text-align: center;
+  }
+  .proj-footer-note a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .proj-footer-note a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* LINKS */
+  .links-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .link-item {
+    background: var(--bg);
+    padding: 2rem 2rem;
+    text-decoration: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+    group: true;
+  }
+  .link-item:hover { background: var(--surface); }
+  .link-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+  .link-val {
+    font-size: 0.95rem;
+    color: var(--highlight);
+  }
+  .link-arrow {
+    font-size: 1.2rem;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .link-item:hover .link-arrow { transform: translate(4px, -4px); }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 0;
+    text-align: center;
+  }
+  .footer-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .footer-text a { color: var(--accent); text-decoration: none; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent2); }
+
+  /* RESPONSIVE */
+  @media (max-width: 680px) {
+    nav { padding: 1rem; flex-wrap: wrap; gap: 0.6rem; }
+    .nav-links { gap: 1rem; }
+    .lang-switch { margin-left: 0; padding-left: 1rem; }
+    .hero-bg-number { font-size: 12rem; right: -1rem; }
+    .exp-item, .edu-item {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    .perfil-grid { grid-template-columns: 1fr; }
+    .lang-grid { grid-template-columns: 1fr 1fr; }
+    .links-grid { grid-template-columns: 1fr; }
+    .cert-grid { grid-template-columns: 1fr; }
+    .proj-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">MG · CV</a>
+  <ul class="nav-links">
+    <li><a href="#perfil" class="i18n" data-en="Profile">Perfil</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experiencia" class="i18n" data-en="Experience">Experiencia</a></li>
+    <li><a href="#educacion" class="i18n" data-en="Education">Estudios</a></li>
+    <li><a href="#proyectos" class="i18n" data-en="Projects">Proyectos</a></li>
+    <li><a href="#contacto" class="i18n" data-en="Contact">Contacto</a></li>
+  </ul>
+  <div class="lang-switch">
+    <button class="lang-btn active" data-lang="es" aria-label="Español">ES</button>
+    <span class="lang-sep">/</span>
+    <button class="lang-btn" data-lang="en" aria-label="English">EN</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrapper">
+    <div class="hero-label i18n" data-en="Resume · Buenos Aires, AR">Currículum · Buenos Aires, AR</div>
+    <h1 class="hero-name">Mauro <em>Garnier</em></h1>
+    <p class="hero-title i18n" data-en="Multimedia Designer · Branding · Audiovisual Production">Diseñador Multimedial · Branding · Producción Audiovisual</p>
+    <p class="hero-desc i18n" data-en="Multimedia Designer specialized in visual communication, branding and creative project management. Experience in audiovisual production, corporate events and digital solutions development. Available for national and international relocation.">
+      Diseñador Multimedial especializado en comunicación visual, branding y gestión de proyectos creativos.
+      Experiencia en producción audiovisual, eventos corporativos y desarrollo de soluciones digitales.
+      Disponible para relocalización nacional e internacional.
+    </p>
+    <div class="hero-contact">
+      <a href="mailto:m.garnier2000@gmail.com">m.garnier2000@gmail.com</a>
+      <a href="tel:+541123439859">+54 11-2343-9859</a>
+      <a href="https://linkedin.com/in/mauro-garnier-1b49041bb" target="_blank">LinkedIn ↗</a>
+      <a href="https://maurogarnier2bad.myportfolio.com/work" target="_blank">Portfolio ↗</a>
+    </div>
+  </div>
+  <div class="hero-bg-number">MG</div>
+</section>
+
+<!-- PERFIL -->
+<section id="perfil">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">01</span>
+      <h2 class="section-title i18n" data-en="Personal <em>Profile</em>">Perfil <em>personal</em></h2>
+    </div>
+    <div class="perfil-grid reveal">
+      <div class="perfil-item">
+        <span class="perfil-label i18n" data-en="Date of Birth">Nacimiento</span>
+        <span class="perfil-val">25 · 08 · 2000</span>
+      </div>
+      <div class="perfil-item">
+        <span class="perfil-label i18n" data-en="Residence">Residencia</span>
+        <span class="perfil-val">Lanús, Buenos Aires</span>
+      </div>
+      <div class="perfil-item">
+        <span class="perfil-label i18n" data-en="Citizenships">Ciudadanías</span>
+        <span class="perfil-val">AR · IT</span>
+      </div>
+      <div class="perfil-item">
+        <span class="perfil-label i18n" data-en="Availability">Disponibilidad</span>
+        <span class="perfil-val i18n" data-en="National and international relocation">Relocalización nacional e internacional</span>
+      </div>
+      <div class="perfil-item">
+        <span class="perfil-label">Email</span>
+        <span class="perfil-val">m.garnier2000@gmail.com</span>
+      </div>
+      <div class="perfil-item">
+        <span class="perfil-label i18n" data-en="Phone">Teléfono</span>
+        <span class="perfil-val">+54 11-2343-9859</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">02</span>
+      <h2 class="section-title i18n" data-en="Stack & <em>Skills</em>">Stack & <em>habilidades</em></h2>
+    </div>
+
+    <div class="skills-group reveal">
+      <div class="skills-group-label i18n" data-en="Graphic & Visual Design">Diseño Gráfico y Visual</div>
+      <div class="tags">
+        <span class="tag">Adobe Illustrator</span>
+        <span class="tag">Adobe Photoshop</span>
+        <span class="tag">Canva</span>
+        <span class="tag">Branding</span>
+        <span class="tag i18n" data-en="Corporate Identity">Identidad Corporativa</span>
+        <span class="tag">Packaging</span>
+      </div>
+    </div>
+
+    <div class="skills-group reveal">
+      <div class="skills-group-label">UX / UI</div>
+      <div class="tags">
+        <span class="tag">Figma</span>
+        <span class="tag">Wireframing</span>
+        <span class="tag i18n" data-en="Prototyping">Prototipado</span>
+        <span class="tag i18n" data-en="Information Architecture">Arquitectura de Información</span>
+      </div>
+    </div>
+
+    <div class="skills-group reveal">
+      <div class="skills-group-label i18n" data-en="Audiovisual Production">Producción Audiovisual</div>
+      <div class="tags">
+        <span class="tag">Adobe Premiere</span>
+        <span class="tag">After Effects</span>
+        <span class="tag">Adobe Audition</span>
+        <span class="tag">PFTrack</span>
+        <span class="tag i18n" data-en="Video Editing">Edición de Video</span>
+        <span class="tag i18n" data-en="Postproduction">Postproducción</span>
+      </div>
+    </div>
+
+    <div class="skills-group reveal">
+      <div class="skills-group-label i18n" data-en="3D & Rendering">3D y Renderizado</div>
+      <div class="tags">
+        <span class="tag">Blender</span>
+        <span class="tag">Cinema 4D</span>
+        <span class="tag">SketchUp</span>
+        <span class="tag">Twinmotion</span>
+        <span class="tag">Substance</span>
+        <span class="tag">Marmoset</span>
+        <span class="tag">Rizom UV</span>
+      </div>
+    </div>
+
+    <div class="skills-group reveal">
+      <div class="skills-group-label i18n" data-en="Web & Marketing">Web y Marketing</div>
+      <div class="tags">
+        <span class="tag">WordPress</span>
+        <span class="tag">WooCommerce</span>
+        <span class="tag">Bootstrap</span>
+        <span class="tag">VS Code</span>
+        <span class="tag">PHPMyAdmin</span>
+        <span class="tag i18n" data-en="Digital Marketing">Marketing Digital</span>
+        <span class="tag">E-commerce</span>
+      </div>
+    </div>
+
+    <div class="skills-group reveal">
+      <div class="skills-group-label i18n" data-en="Management & Soft Skills">Gestión y Soft Skills</div>
+      <div class="tags">
+        <span class="tag">Project Management</span>
+        <span class="tag i18n" data-en="Team Coordination">Coordinación de equipos</span>
+        <span class="tag i18n" data-en="Client Management">Gestión de clientes</span>
+        <span class="tag">Storytelling</span>
+        <span class="tag i18n" data-en="Critical Thinking">Pensamiento crítico</span>
+        <span class="tag i18n" data-en="Proactivity">Proactividad</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCIA -->
+<section id="experiencia">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">03</span>
+      <h2 class="section-title i18n" data-en="Professional <em>Experience</em>">Trayectoria <em>profesional</em></h2>
+    </div>
+
+    <div class="exp-list">
+
+      <div class="exp-item reveal">
+        <div class="exp-meta">
+          <span class="exp-period i18n" data-en="JUN 2026 → PRESENT">JUN 2026 → ACTUALIDAD</span>
+          <div class="exp-company">EKHI STUDIO SL</div>
+        </div>
+        <div>
+          <div class="exp-role i18n" data-en="Creative Partner · Bilbao, Spain (Remote)">Partner Creativo · Bilbao, España (Remoto)</div>
+          <ul class="exp-bullets">
+            <li class="i18n" data-en="Graphic design, visual identity and multimedia piece production for the agency's corporate clients.">Diseño gráfico, identidad visual y producción de piezas multimediales para clientes corporativos de la agencia.</li>
+            <li class="i18n" data-en="Creation of advertising content and visual materials adapted to different formats and platforms.">Creación de contenido publicitario y materiales visuales adaptados a distintos formatos y plataformas.</li>
+            <li class="i18n" data-en="Web accessibility consulting for projects within the Kit Digital program (European Union — NextGenerationEU).">Consultoría en accesibilidad web para proyectos enmarcados en el programa Kit Digital (Unión Europea — NextGenerationEU).</li>
+            <li class="i18n" data-en="Project coordination and delivery management with direct communication with the creative direction team.">Gestión y coordinación de entregas en plazos ajustados, con comunicación directa con el equipo de dirección.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag i18n" data-en="Graphic Design">Diseño Gráfico</span>
+            <span class="exp-tag i18n" data-en="Visual Identity">Identidad Visual</span>
+            <span class="exp-tag i18n" data-en="Web Accessibility">Accesibilidad Web</span>
+            <span class="exp-tag">Kit Digital · EU</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-meta">
+          <span class="exp-period">SEP 2025 → JUN 2026</span>
+          <div class="exp-company">Beat Contenidos</div>
+        </div>
+        <div>
+          <div class="exp-role i18n" data-en="Designer & Production Coordinator">Diseñador y Coordinador de Producción</div>
+          <ul class="exp-bullets">
+            <li class="i18n" data-en="Managed production, logistics and resource coordination for corporate events across multiple clients.">Gestioné producción, logística y coordinación de recursos para eventos corporativos de múltiples clientes.</li>
+            <li class="i18n" data-en="Led the full filmmaking process, editing and audiovisual postproduction.">Dirigí el proceso completo de filmmaking, edición y postproducción audiovisual.</li>
+            <li class="i18n" data-en="Designed visual pieces for corporate communication ensuring brand consistency.">Diseñé piezas visuales para comunicación corporativa garantizando coherencia de marca.</li>
+            <li class="i18n" data-en="Oversaw planning, execution and control of creative projects.">Supervisé planificación, ejecución y control de proyectos creativos.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag i18n" data-en="Visual Design">Diseño Visual</span>
+            <span class="exp-tag i18n" data-en="Audiovisual Production">Producción Audiovisual</span>
+            <span class="exp-tag i18n" data-en="Project Management">Gestión de Proyectos</span>
+            <span class="exp-tag i18n" data-en="Corporate Events">Eventos Corporativos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-meta">
+          <span class="exp-period i18n" data-en="NOV 2023 → PRESENT">NOV 2023 → ACTUALIDAD</span>
+          <div class="exp-company">Arthropoda Studio</div>
+        </div>
+        <div>
+          <div class="exp-role i18n" data-en="Founder & Creative Director">Fundador & Director Creativo</div>
+          <ul class="exp-bullets">
+            <li class="i18n" data-en="Founded and lead a design studio with end-to-end management: brief, budget, production and final delivery.">Fundé y dirijo un estudio de diseño con gestión integral: brief, presupuesto, producción y entrega final.</li>
+            <li class="i18n" data-en="Develop UI/UX interfaces, brand identities, advertising content and visual communication pieces.">Desarrollo interfaces UI/UX, identidades de marca, contenido publicitario y piezas de comunicación visual.</li>
+            <li class="i18n" data-en="Edit and produce video and image content for clients across different industries.">Edito y produzco video e imagen para clientes de distintos rubros.</li>
+            <li class="i18n" data-en="Manage client relationships and coordination of simultaneous projects.">Gestiono relaciones con clientes y coordinación de proyectos simultáneos.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">UI/UX</span>
+            <span class="exp-tag">Branding</span>
+            <span class="exp-tag i18n" data-en="Creative Direction">Dirección Creativa</span>
+            <span class="exp-tag">Video</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-meta">
+          <span class="exp-period">MAR 2024 → SEP 2024</span>
+          <div class="exp-company">Never Broke Films</div>
+        </div>
+        <div>
+          <div class="exp-role i18n" data-en="Production Assistant">Asistente de Producción</div>
+          <ul class="exp-bullets">
+            <li class="i18n" data-en="Coordinated technical teams and logistics for professional music video productions.">Coordiné equipos técnicos y logística en producciones de videoclips profesionales.</li>
+            <li class="i18n" data-en="Managed props, schedules and operational resources in high-pressure environments.">Gestioné utilería, tiempos y recursos operativos en entornos de alta presión.</li>
+            <li class="i18n" data-en="Participated in postproduction of audiovisual material.">Participé en postproducción de material audiovisual.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag i18n" data-en="Production">Producción</span>
+            <span class="exp-tag i18n" data-en="Music Videos">Videoclips</span>
+            <span class="exp-tag i18n" data-en="Postproduction">Postproducción</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-meta">
+          <span class="exp-period i18n" data-en="NOV 2021 → AUG 2025">NOV 2021 → AGO 2025</span>
+          <div class="exp-company">Black Clover</div>
+        </div>
+        <div>
+          <div class="exp-role i18n" data-en="Operations Manager & Business Development">Responsable Operativo & Desarrollo Comercial</div>
+          <ul class="exp-bullets">
+            <li class="i18n" data-en="Developed the company's brand identity, packaging and advertising strategy.">Desarrollé la identidad de marca, packaging y estrategia publicitaria de la empresa.</li>
+            <li class="i18n" data-en="Coordinated business operations: planning, purchasing, sales and billing control.">Coordiné operaciones comerciales: planificación, compras, ventas y control de facturación.</li>
+            <li class="i18n" data-en="Managed relationships with suppliers and clients, optimizing operational processes.">Gestioné relaciones con proveedores y clientes optimizando procesos operativos.</li>
+          </ul>
+          <div class="exp-tags">
+            <span class="exp-tag">Branding</span>
+            <span class="exp-tag">Packaging</span>
+            <span class="exp-tag">Marketing</span>
+            <span class="exp-tag i18n" data-en="Business Management">Gestión Comercial</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EDUCACION -->
+<section id="educacion">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">04</span>
+      <h2 class="section-title i18n" data-en="Education & <em>Training</em>">Estudios y <em>formación</em></h2>
+    </div>
+
+    <div class="edu-list">
+      <div class="edu-item reveal">
+        <div class="edu-period i18n" data-en="2023 → Present">2023 → Actualidad</div>
+        <div>
+          <div class="edu-degree i18n" data-en="Multimedia Design">Diseño Multimedial</div>
+          <div class="edu-school">Escuela Da Vinci</div>
+          <div class="edu-note i18n" data-en="GPA 9.22 · 100% passed · Thesis in progress">Promedio 9,22 · 100% aprobado · Tesis en curso</div>
+        </div>
+      </div>
+      <div class="edu-item reveal">
+        <div class="edu-period">2019 → 2022</div>
+        <div>
+          <div class="edu-degree i18n" data-en="Architecture">Arquitectura</div>
+          <div class="edu-school">FADU · Universidad de Buenos Aires</div>
+          <div class="edu-note i18n" data-en="3rd year completed">3er año completado</div>
+        </div>
+      </div>
+      <div class="edu-item reveal">
+        <div class="edu-period">2013 → 2018</div>
+        <div>
+          <div class="edu-degree i18n" data-en="High School Diploma in Humanities and Social Sciences">Bachiller en Humanidades y Ciencias Sociales</div>
+          <div class="edu-school">Instituto Maria Reina</div>
+          <div class="edu-note i18n" data-en="GPA 8.7">Promedio 8,7</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 4rem;">
+      <div class="section-header reveal" style="margin-bottom: 2rem;">
+        <span class="section-num">05</span>
+        <h2 class="section-title i18n" data-en="Certifi<em>cations</em>">Certifi<em>caciones</em></h2>
+      </div>
+      <div class="cert-grid reveal">
+        <div class="cert-item">
+          <div class="cert-year">2026</div>
+          <div class="cert-name">Project Manager</div>
+          <div class="cert-issuer">Google / Coursera</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-year">2025</div>
+          <div class="cert-name">E-commerce</div>
+          <div class="cert-issuer">Google Skillshop</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-year">2025</div>
+          <div class="cert-name i18n" data-en="Mobile App Development">Desarrollo de Apps Móviles</div>
+          <div class="cert-issuer">Google Skillshop</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-year">2024</div>
+          <div class="cert-name i18n" data-en="Digital Marketing Fundamentals">Fundamentos del Marketing Digital</div>
+          <div class="cert-issuer">Google Skillshop</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-year">2024</div>
+          <div class="cert-name i18n" data-en="Storytelling in Digital Marketing">Storytelling en el Marketing Digital</div>
+          <div class="cert-issuer">Santander Open Academy</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 4rem;">
+      <div class="section-header reveal" style="margin-bottom: 2rem;">
+        <span class="section-num">06</span>
+        <h2 class="section-title i18n" data-en="<em>Languages</em>"><em>Idiomas</em></h2>
+      </div>
+      <div class="lang-grid reveal">
+        <div class="lang-item">
+          <div class="lang-name">ES</div>
+          <div class="lang-level i18n" data-en="Native">Nativo</div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="width:100%"></div></div>
+        </div>
+        <div class="lang-item">
+          <div class="lang-name">EN</div>
+          <div class="lang-level i18n" data-en="Advanced">Avanzado</div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="lang-item">
+          <div class="lang-name">PT</div>
+          <div class="lang-level i18n" data-en="Intermediate">Intermedio</div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="width:55%"></div></div>
+        </div>
+        <div class="lang-item">
+          <div class="lang-name">IT</div>
+          <div class="lang-level i18n" data-en="Intermediate">Intermedio</div>
+          <div class="lang-bar"><div class="lang-bar-fill" style="width:55%"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROYECTOS -->
+<section id="proyectos">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">07</span>
+      <h2 class="section-title i18n" data-en="Pro<em>jects</em>">Pro<em>yectos</em></h2>
+    </div>
+
+    <div class="proj-grid reveal">
+
+      <a href="https://maurogarnier2bad.myportfolio.com/corporate-work-1" target="_blank" rel="noopener" class="proj-card">
+        <img src="https://cdn.myportfolio.com/5a59c0ea-4d1e-447f-ad30-bc6e9a9e3932/816c0c7b-f5e6-48e4-be8c-c57298aff19e_rwc_0x127x1753x988x1753.jpg?h=1905a39f54bd9200dc4c546811fcb91a" alt="Corporate Projects" loading="lazy">
+        <div class="proj-card-content">
+          <span class="proj-num">01 · Branding</span>
+          <div class="proj-title">Corporate Projects</div>
+          <p class="proj-desc i18n" data-en="Creative work aimed at companies, products and organizations.">Trabajo creativo orientado a empresas, productos y organizaciones.</p>
+          <span class="proj-link i18n" data-en="View projects <span class='proj-link-arrow'>↗</span>">Ver proyectos <span class="proj-link-arrow">↗</span></span>
+        </div>
+      </a>
+
+      <a href="https://maurogarnier2bad.myportfolio.com/desings-works" target="_blank" rel="noopener" class="proj-card">
+        <img src="https://cdn.myportfolio.com/5a59c0ea-4d1e-447f-ad30-bc6e9a9e3932/77c184c0-0773-4c9b-a4a4-0da20580d292_rwc_0x724x1920x1082x1920.jpg?h=215aadee115b12ef8afa5791b06fa468" alt="Design Projects" loading="lazy">
+        <div class="proj-card-content">
+          <span class="proj-num i18n" data-en="02 · Design">02 · Diseño</span>
+          <div class="proj-title">Design Projects</div>
+          <p class="proj-desc i18n" data-en="A passion-driven design showcase: graphic, 3D and motion.">Una muestra de diseño impulsada por la pasión: gráfica, 3D y motion.</p>
+          <span class="proj-link i18n" data-en="View projects <span class='proj-link-arrow'>↗</span>">Ver proyectos <span class="proj-link-arrow">↗</span></span>
+        </div>
+      </a>
+
+      <a href="https://maurogarnier2bad.myportfolio.com/spatial-rendering" target="_blank" rel="noopener" class="proj-card">
+        <img src="https://cdn.myportfolio.com/5a59c0ea-4d1e-447f-ad30-bc6e9a9e3932/6a5ced01-59c7-4961-bbcd-e8de23ed2246_rwc_0x108x1195x673x1195.jpeg?h=1c41d058516c5be4469f9eca4f174256" alt="Spatial Rendering" loading="lazy">
+        <div class="proj-card-content">
+          <span class="proj-num">03 · 3D</span>
+          <div class="proj-title">Spatial Rendering</div>
+          <p class="proj-desc i18n" data-en="Interior renders: kitchens, living rooms, bedrooms and small spaces.">Renders de interiores: cocinas, living, dormitorios y espacios reducidos.</p>
+          <span class="proj-link i18n" data-en="View projects <span class='proj-link-arrow'>↗</span>">Ver proyectos <span class="proj-link-arrow">↗</span></span>
+        </div>
+      </a>
+
+      <a href="https://maurogarnier2bad.myportfolio.com/aaudiovisual-productions" target="_blank" rel="noopener" class="proj-card">
+        <img src="https://cdn.myportfolio.com/5a59c0ea-4d1e-447f-ad30-bc6e9a9e3932/622cc7a1-3865-48c7-9c62-a9e53f2064ff_rwc_49x0x2700x1522x2700.png?h=a87ed71fc864592313d5afa7952ff50e" alt="Event Productions" loading="lazy">
+        <div class="proj-card-content">
+          <span class="proj-num">04 · Audiovisual</span>
+          <div class="proj-title">Event Productions</div>
+          <p class="proj-desc i18n" data-en="Audiovisual production for live events and corporate coverage.">Producción audiovisual de eventos en vivo y coberturas corporativas.</p>
+          <span class="proj-link i18n" data-en="View projects <span class='proj-link-arrow'>↗</span>">Ver proyectos <span class="proj-link-arrow">↗</span></span>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="proj-footer-note reveal">
+      <a href="https://maurogarnier2bad.myportfolio.com/work" target="_blank" rel="noopener" class="i18n" data-en="View full portfolio on Adobe Portfolio ↗">Ver portfolio completo en Adobe Portfolio ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="wrapper">
+    <div class="section-header reveal">
+      <span class="section-num">08</span>
+      <h2 class="section-title i18n" data-en="Con<em>tact</em>">Con<em>tacto</em></h2>
+    </div>
+    <div class="links-grid reveal">
+      <a href="mailto:m.garnier2000@gmail.com" class="link-item">
+        <div>
+          <div class="link-label">Email</div>
+          <div class="link-val">m.garnier2000@gmail.com</div>
+        </div>
+        <span class="link-arrow">↗</span>
+      </a>
+      <a href="tel:+541123439859" class="link-item">
+        <div>
+          <div class="link-label i18n" data-en="Phone">Teléfono</div>
+          <div class="link-val">+54 11-2343-9859</div>
+        </div>
+        <span class="link-arrow">↗</span>
+      </a>
+      <a href="https://linkedin.com/in/mauro-garnier-1b49041bb" target="_blank" class="link-item">
+        <div>
+          <div class="link-label">LinkedIn</div>
+          <div class="link-val">linkedin.com/in/mauro-garnier</div>
+        </div>
+        <span class="link-arrow">↗</span>
+      </a>
+      <a href="https://maurogarnier2bad.myportfolio.com/work" target="_blank" class="link-item">
+        <div>
+          <div class="link-label">Portfolio</div>
+          <div class="link-val">maurogarnier2bad.myportfolio.com</div>
+        </div>
+        <span class="link-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrapper">
+    <p class="footer-text i18n" data-en="© 2026 Mauro Garnier — Online Resume · Multimedia Designer · Buenos Aires, AR">© 2026 Mauro Garnier — CV Online · Diseñador Multimedial · Buenos Aires, AR</p>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button, .tag').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2.5)';
+      cursor.style.background = 'rgba(200,169,110,0.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      cursor.style.background = 'var(--accent)';
+    });
+  });
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => obs.observe(el));
+
+  // NAV active state
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+    });
+  });
+  // LANGUAGE SWITCH
+  const i18nEls = document.querySelectorAll('.i18n');
+  i18nEls.forEach(el => { el.dataset.es = el.innerHTML; });
+
+  const titleEs = document.title;
+  const titleEn = 'Mauro Garnier — Multimedia Designer';
+  const htmlLangEl = document.documentElement;
+  const langBtns = document.querySelectorAll('.lang-btn');
+
+  function setLanguage(lang) {
+    i18nEls.forEach(el => {
+      el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.es;
+    });
+    htmlLangEl.setAttribute('lang', lang);
+    document.title = lang === 'en' ? titleEn : titleEs;
+    langBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    try { localStorage.setItem('mg-cv-lang', lang); } catch (e) {}
+  }
+
+  langBtns.forEach(btn => {
+    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+  });
+
+  let savedLang = 'es';
+  try { savedLang = localStorage.getItem('mg-cv-lang') || 'es'; } catch (e) {}
+  setLanguage(savedLang);
+</script>
+
+</body>
+</html>
